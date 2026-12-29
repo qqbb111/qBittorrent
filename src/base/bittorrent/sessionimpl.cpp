@@ -6897,6 +6897,7 @@ void SessionImpl::handleStorageMovedFailedAlert(const lt::storage_moved_failed_a
 
 void SessionImpl::handleStateUpdateAlert(const lt::state_update_alert *alert)
 {
+    bool queuePositionsChanged = false;
     QList<Torrent *> updatedTorrents;
     updatedTorrents.reserve(static_cast<decltype(updatedTorrents)::size_type>(alert->status.size()));
 
@@ -6906,12 +6907,16 @@ void SessionImpl::handleStateUpdateAlert(const lt::state_update_alert *alert)
         if (!torrent)
             continue;
 
+        const int oldQueuePosition = torrent->queuePosition();
         torrent->handleStateUpdate(status);
+        if (torrent->queuePosition() != oldQueuePosition)
+            queuePositionsChanged = true;
+
         updatedTorrents.push_back(torrent);
     }
 
     if (!updatedTorrents.isEmpty())
-        emit torrentsUpdated(updatedTorrents);
+        emit torrentsUpdated(updatedTorrents, queuePositionsChanged);
 
     if (m_needSaveTorrentsQueue)
         saveTorrentsQueue();

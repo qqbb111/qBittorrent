@@ -522,7 +522,7 @@ namespace BitTorrent
         void tagAdded(const Tag &tag);
         void tagRemoved(const Tag &tag);
         void torrentsLoaded(const QList<Torrent *> &torrents);
-        void torrentsUpdated(const QList<Torrent *> &torrents);
+        void torrentsUpdated(const QList<Torrent *> &torrents, bool queuePositionsChanged = false);
         void freeDiskSpaceChecked(qint64 result);
 
         void torrentAboutToBeRemoved(Torrent *torrent);

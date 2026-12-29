@@ -29,6 +29,7 @@
 
 #include "transferlistmodel.h"
 
+#include <algorithm>
 #include <optional>
 
 #include <QApplication>
@@ -707,25 +708,39 @@ void TransferListModel::handleTorrentStatusUpdated(BitTorrent::Torrent *const to
     emit dataChanged(index(row, 0), index(row, columnCount() - 1));
 }
 
-void TransferListModel::handleTorrentsUpdated(const QList<BitTorrent::Torrent *> &torrents)
+void TransferListModel::handleTorrentsUpdated(const QList<BitTorrent::Torrent *> &torrents, const bool queuePositionsChanged)
 {
     const int columns = (columnCount() - 1);
 
-    if (torrents.size() <= (m_torrents.size() * 0.5))
+    // Save the overhead when more than half of the torrent list needs updating.
+    if (torrents.size() > (m_torrents.size() * 0.5))
     {
-        for (BitTorrent::Torrent *const torrent : torrents)
-        {
-            const int row = getTorrentRow(torrent);
-            Q_ASSERT(row >= 0);
+        emit dataChanged(index(0, 0), index((rowCount() - 1), columns));
+        return;
+    }
 
+    // The proxy cannot reposition one row at a time when other rows already
+    // expose their new queue positions. Notify it of the whole move at once.
+    int firstRow = rowCount();
+    int lastRow = -1;
+    for (BitTorrent::Torrent *const torrent : torrents)
+    {
+        const int row = getTorrentRow(torrent);
+        Q_ASSERT(row >= 0);
+
+        if (queuePositionsChanged)
+        {
+            firstRow = std::min(firstRow, row);
+            lastRow = std::max(lastRow, row);
+        }
+        else
+        {
             emit dataChanged(index(row, 0), index(row, columns));
         }
     }
-    else
-    {
-        // save the overhead when more than half of the torrent list needs update
-        emit dataChanged(index(0, 0), index((rowCount() - 1), columns));
-    }
+
+    if (lastRow >= 0)
+        emit dataChanged(index(firstRow, 0), index(lastRow, columns));
 }
 
 int TransferListModel::getTorrentRow(BitTorrent::Torrent *const torrent) const

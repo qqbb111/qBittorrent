@@ -120,7 +120,7 @@ private slots:
     void addTorrents(const QList<BitTorrent::Torrent *> &torrents);
     void handleTorrentAboutToBeRemoved(BitTorrent::Torrent *torrent);
     void handleTorrentStatusUpdated(BitTorrent::Torrent *torrent);
-    void handleTorrentsUpdated(const QList<BitTorrent::Torrent *> &torrents);
+    void handleTorrentsUpdated(const QList<BitTorrent::Torrent *> &torrents, bool queuePositionsChanged);
 
 private:
     int getTorrentRow(BitTorrent::Torrent *torrent) const;

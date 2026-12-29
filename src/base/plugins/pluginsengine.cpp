@@ -422,7 +422,10 @@ void PluginsEngine::connectEventHandlers()
 
     connectEventHandler(&BT::Session::addTorrentFailed, "onAddTorrentFailed");
     connectEventHandler(&BT::Session::duplicateTorrentDetected, "onDuplicateTorrentDetected");
-    connectEventHandler(&BT::Session::torrentsUpdated, "onTorrentsUpdated");
+    connect(BT::Session::instance(), &BT::Session::torrentsUpdated, this, [this](const QList<BT::Torrent *> &torrents)
+    {
+        callEventHandlers("onTorrentsUpdated", torrents);
+    });
 
     connect(BT::Session::instance(), &BT::Session::torrentAdded, this, [this](BT::Torrent *torrent)
     {
